@@ -1,0 +1,7 @@
+# Build outputs
+com.kowalsky.opendeck-audio.sdPlugin/bin/
+dist/
+*.streamDeckPlugin
+coverage.out
+*.log
+.DS_Store

@@ -1,0 +1,126 @@
+{
+  "Name": "Dynamic Audio Mixer",
+  "Description": "Dynamically control per-application volume on Linux (PipeWire/PulseAudio). Active audio apps appear automatically and disappear when silent.",
+  "Author": "Soren Hernandez Bañuelos",
+  "Version": "0.1.0",
+  "Icon": "assets/plugin-icon",
+  "Category": "Dynamic Audio",
+  "CategoryIcon": "assets/category-icon",
+  "CodePath": "bin/opendeck-audio",
+  "CodePathLin": "bin/opendeck-audio",
+  "PropertyInspectorPath": "pi/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.0"
+  },
+  "OS": [
+    {
+      "Platform": "linux",
+      "MinimumVersion": "1"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.kowalsky.opendeck-audio.app-mute",
+      "Name": "App: Mute & Info",
+      "Icon": "assets/action-app-mute",
+      "Tooltip": "Shows an active audio application with icon, volume bar, and percentage. Press to mute/unmute; hold to reset volume.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "pi/inspector.html",
+      "States": [
+        {
+          "Image": "assets/action-app-mute",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.kowalsky.opendeck-audio.app-vol-up",
+      "Name": "App: Volume +",
+      "Icon": "assets/action-app-up",
+      "Tooltip": "Increases the volume of the application dynamically assigned to this slot. Hold to repeat.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "pi/inspector.html",
+      "States": [
+        {
+          "Image": "assets/action-app-up",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.kowalsky.opendeck-audio.app-vol-down",
+      "Name": "App: Volume -",
+      "Icon": "assets/action-app-down",
+      "Tooltip": "Decreases the volume of the application dynamically assigned to this slot. Hold to repeat.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "pi/inspector.html",
+      "States": [
+        {
+          "Image": "assets/action-app-down",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.kowalsky.opendeck-audio.page-prev",
+      "Name": "Apps: Previous Page",
+      "Icon": "assets/action-page-prev",
+      "Tooltip": "Switches dynamic app slots to the previous page when more audio apps are active than available slots.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "pi/inspector.html",
+      "States": [
+        {
+          "Image": "assets/action-page-prev",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.kowalsky.opendeck-audio.page-next",
+      "Name": "Apps: Next Page",
+      "Icon": "assets/action-page-next",
+      "Tooltip": "Switches dynamic app slots to the next page when more audio apps are active than available slots.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "pi/inspector.html",
+      "States": [
+        {
+          "Image": "assets/action-page-next",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.kowalsky.opendeck-audio.master",
+      "Name": "System: Master / Mic",
+      "Icon": "assets/action-master",
+      "Tooltip": "Controls the system default output sink or microphone source (Mute, Volume +, or Volume -).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "pi/inspector.html",
+      "States": [
+        {
+          "Image": "assets/action-master",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

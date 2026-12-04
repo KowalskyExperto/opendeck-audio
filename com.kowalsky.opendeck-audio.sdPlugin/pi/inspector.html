@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Audio Mixer Settings</title>
+  <link rel="stylesheet" href="inspector.css" />
+</head>
+<body>
+  <div class="pi-root">
+    <!-- Action-specific settings -->
+    <section class="section" id="sec-app-slot" hidden>
+      <div class="section-header">
+        <span class="section-title">Dynamic Slot</span>
+        <span class="badge" id="resolved-slot-badge">Auto</span>
+      </div>
+
+      <div class="row">
+        <label for="slot">Slot Assignment</label>
+        <select id="slot">
+          <option value="0">Auto (by key position)</option>
+        </select>
+      </div>
+
+      <div class="row" id="row-step" hidden>
+        <label for="step">Volume Step (%)</label>
+        <input id="step" type="number" min="0" max="50" step="1" placeholder="0 = Global" />
+      </div>
+
+      <div class="row row-check" id="row-show-info" hidden>
+        <label for="showAppInfo">Show app name on +/- key</label>
+        <input id="showAppInfo" type="checkbox" checked />
+      </div>
+
+      <div class="row" id="row-long-press" hidden>
+        <label for="longPressAction">Long-press Action</label>
+        <select id="longPressAction">
+          <option value="reset100">Reset volume to 100%</option>
+          <option value="reset50">Reset volume to 50%</option>
+          <option value="none">Disabled</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="section" id="sec-master" hidden>
+      <div class="section-header">
+        <span class="section-title">System Audio Control</span>
+      </div>
+
+      <div class="row">
+        <label for="masterTarget">Target</label>
+        <select id="masterTarget">
+          <option value="sink">Default Output (Master)</option>
+          <option value="source">Default Input (Microphone)</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="masterMode">Button Mode</label>
+        <select id="masterMode">
+          <option value="mute">Mute Toggle (Hold = Reset)</option>
+          <option value="up">Volume + (Hold to repeat)</option>
+          <option value="down">Volume - (Hold to repeat)</option>
+        </select>
+      </div>
+
+      <div class="row" id="row-master-step">
+        <label for="masterStep">Volume Step (%)</label>
+        <input id="masterStep" type="number" min="0" max="50" step="1" placeholder="0 = Global" />
+      </div>
+
+      <div class="row" id="row-master-long">
+        <label for="masterLongPress">Long-press Action</label>
+        <select id="masterLongPress">
+          <option value="reset100">Reset volume to 100%</option>
+          <option value="reset50">Reset volume to 50%</option>
+          <option value="none">Disabled</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="section" id="sec-page" hidden>
+      <div class="section-header">
+        <span class="section-title">Pagination</span>
+      </div>
+      <div class="row">
+        <label for="pageSizeOverride">Slots Per Page</label>
+        <input id="pageSizeOverride" type="number" min="0" max="32" step="1" placeholder="0 = Auto" />
+      </div>
+      <p class="hint">Leave at 0 to match the number of dynamic slots placed on your deck.</p>
+    </section>
+
+    <!-- Global mixer settings -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-title">Global Mixer Settings</span>
+      </div>
+
+      <div class="row row-check">
+        <label for="g-hideCorked">Hide paused / silent streams</label>
+        <input id="g-hideCorked" type="checkbox" checked />
+      </div>
+
+      <div class="row">
+        <label for="g-disappearDelaySec">Disappear delay (sec)</label>
+        <input id="g-disappearDelaySec" type="number" min="0" max="300" step="0.5" value="3" />
+      </div>
+
+      <div class="row row-check">
+        <label for="g-groupByApp">Group streams by application</label>
+        <input id="g-groupByApp" type="checkbox" checked />
+      </div>
+
+      <div class="row">
+        <label for="g-sortMode">Slot Order</label>
+        <select id="g-sortMode">
+          <option value="appearance">Order of appearance (stable)</option>
+          <option value="name">Alphabetical (A-Z)</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="g-emptyStyle">Empty Slot Style</label>
+        <select id="g-emptyStyle">
+          <option value="blank">Completely blank (hidden)</option>
+          <option value="dim">Subtle slot indicator</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="g-volumeStep">Default Volume Step (%)</label>
+        <input id="g-volumeStep" type="number" min="1" max="50" step="1" value="5" />
+      </div>
+
+      <div class="row">
+        <label for="g-maxVolume">Max Volume (%)</label>
+        <select id="g-maxVolume">
+          <option value="100">100%</option>
+          <option value="125">125%</option>
+          <option value="150" selected>150%</option>
+          <option value="200">200%</option>
+        </select>
+      </div>
+
+      <div class="row row-col">
+        <label for="g-ignoredApps">Ignored apps (comma-separated)</label>
+        <textarea id="g-ignoredApps" rows="2" placeholder="speech-dispatcher, canberra-gtk-play"></textarea>
+      </div>
+    </section>
+
+    <!-- Live active apps overview -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-title">Active Audio Streams</span>
+        <button id="btn-refresh" type="button" class="btn-small">Refresh</button>
+      </div>
+      <div id="active-apps-list" class="app-list">
+        <div class="empty-msg">No active audio streams detected.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="inspector.js"></script>
+</body>
+</html>
