@@ -56,6 +56,9 @@ func TestNormalizeAppIdentity(t *testing.T) {
 		wantKey, wantName     string
 	}{
 		{"ALSA plug-in [firefox]", "", "", "", "firefox", "Firefox"},
+		{"PipeWire ALSA [mpv]", "", "", "", "mpv", "MPV"},
+		{"PipeWire ALSA [wine64-preloader]", "Cyberpunk2077.exe", "", "", "cyberpunk2077", "Cyberpunk2077"},
+		{"PipeWire ALSA", "spotify", "", "", "spotify", "Spotify"},
 		{"WEBRTC VoiceEngine", "/usr/bin/vesktop", "", "", "vesktop", "Vesktop"},
 		{"Chromium", "brave-browser", "", "", "brave", "Brave"},
 		{"Wine", "Cyberpunk2077.exe", "", "", "cyberpunk2077", "Cyberpunk2077"},

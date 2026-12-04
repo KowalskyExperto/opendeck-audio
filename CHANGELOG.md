@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.1 - 2026-12-04
+
+### Added
+
+- Add Linux `.desktop` entry indexing (`Name`, `Exec`, `StartupWMClass`, and filename stem) and dynamic discovery of installed icon themes for reliable application icon resolution
+- Add prefix and reverse-DNS fallback matching for variant and AUR package icons (such as `brave-origin`)
+
+### Fixed
+
+- Unwrap `PipeWire ALSA [...]` stream names cleanly instead of displaying truncated `PipeWire A...` labels
+
 ## 0.2.0 - 2026-12-04
 
 ### Added

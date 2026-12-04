@@ -2,7 +2,7 @@
   "Name": "Dynamic Audio Mixer",
   "Description": "Dynamically control per-application volume on Linux (PipeWire/PulseAudio). Active audio apps appear automatically and disappear when silent.",
   "Author": "Soren Hernandez Bañuelos",
-  "Version": "0.2.0",
+  "Version": "0.2.1",
   "Icon": "assets/plugin-icon",
   "Category": "Dynamic Audio",
   "CategoryIcon": "assets/category-icon",

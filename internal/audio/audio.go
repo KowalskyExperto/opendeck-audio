@@ -461,7 +461,7 @@ func ParsePactlMuteText(text string) bool {
 
 // --- Smart Linux Application Identity Normalization ---
 
-var alsaPluginRe = regexp.MustCompile(`(?i)^alsa plug-in \[(.+)\]$`)
+var alsaPluginRe = regexp.MustCompile(`(?i)^(?:alsa plug-in|pipewire alsa) \[(.+)\]$`)
 
 var genericAppNames = map[string]bool{
 	"webrtc voiceengine":       true,
@@ -480,6 +480,8 @@ var genericAppNames = map[string]bool{
 	"audiostream":              true,
 	"pulseaudio":               true,
 	"pipewire":                 true,
+	"pipewire alsa":            true,
+	"pipewire-alsa":            true,
 	"cubeb":                    true,
 	"gstreamer":                true,
 	"qt":                       true,
