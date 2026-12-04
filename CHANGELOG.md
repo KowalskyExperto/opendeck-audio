@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.0 - 2026-12-04
+
+### Added
+
+- Add `install-profile` subcommand, `scripts/install-profile.sh`, and `make install-profile` target to generate and install a complete 32-key Stream Deck XL profile directly into OpenDeck
+- Add support for both `back7` (7 dynamic app columns plus top-left Switch Profile return key) and `full8` (all 8 columns as dynamic app strips) layouts
+
+### Fixed
+
+- Align Property Inspector live state and global settings messages (`requestState`, `refreshAudio`, `updateGlobalSettings`, and `longPress`) with the Go plugin runtime
+
 ## 0.1.0 - 2026-12-03
 
 _Initial release._

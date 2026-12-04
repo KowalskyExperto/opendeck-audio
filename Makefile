@@ -1,7 +1,7 @@
 PLUGIN_DIR := com.kowalsky.opendeck-audio.sdPlugin
 BIN_OUT := $(PLUGIN_DIR)/bin/opendeck-audio
 
-.PHONY: all build test vet install install-symlink uninstall pack clean
+.PHONY: all build test vet install install-symlink install-profile uninstall pack clean
 
 all: build
 
@@ -20,6 +20,9 @@ install: build
 
 install-symlink: build
 	bash scripts/install.sh --symlink
+
+install-profile: build
+	bash scripts/install-profile.sh
 
 uninstall:
 	bash scripts/uninstall.sh

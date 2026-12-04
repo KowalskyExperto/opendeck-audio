@@ -27,7 +27,8 @@ type ActionSettings struct {
 	Slot             int    `json:"slot"`             // 0 = Auto, 1..32 = pinned slot
 	Step             int    `json:"step"`             // 0 = use global VolumeStep
 	ShowAppInfo      *bool  `json:"showAppInfo"`      // default true for Vol +/-
-	LongPressAction  string `json:"longPressAction"`  // "reset100" | "reset50" | "none"
+	LongPress        string `json:"longPress"`        // "reset100" | "reset50" | "none"
+	LongPressAction  string `json:"longPressAction"`  // legacy alias
 	Target           string `json:"target"`           // "sink" | "source" (Master action)
 	Mode             string `json:"mode"`             // "mute" | "up" | "down" (Master action)
 	PageSizeOverride int    `json:"pageSizeOverride"` // 0 = auto
@@ -41,9 +42,13 @@ func (s ActionSettings) showAppInfo() bool {
 }
 
 func (s ActionSettings) longPressAction() string {
-	switch s.LongPressAction {
+	val := s.LongPress
+	if val == "" {
+		val = s.LongPressAction
+	}
+	switch val {
 	case "reset50", "none":
-		return s.LongPressAction
+		return val
 	default:
 		return "reset100"
 	}
@@ -83,6 +88,7 @@ type OpenActionTransport interface {
 	InvalidateContext(context string)
 	SetImage(context, imageDataURI string) error
 	SetTitle(context, title string) error
+	SetGlobalSettings(settings any) error
 	SendToPropertyInspector(action, context string, payload any) error
 	LogMessage(msg string)
 	Close() error
@@ -95,13 +101,14 @@ type Runtime struct {
 	slots   *slots.Manager
 	icons   *icons.Resolver
 
-	mu            sync.Mutex
-	instances     map[string]*KeyInstance
-	resolvedSlots map[string]int
-	openPI        map[string]string // context -> action UUID
-	presses       map[string]*pressHandle
-	graceTimer    *time.Timer
-	rootCtx       context.Context
+	mu               sync.Mutex
+	instances        map[string]*KeyInstance
+	resolvedSlots    map[string]int
+	inferredPageSize int
+	openPI           map[string]string // context -> action UUID
+	presses          map[string]*pressHandle
+	graceTimer       *time.Timer
+	rootCtx          context.Context
 }
 
 // New creates a new plugin Runtime.
@@ -355,20 +362,39 @@ func (r *Runtime) onDidReceiveGlobalSettings(ev openaction.IncomingEvent) {
 
 func (r *Runtime) onSendToPlugin(ev openaction.IncomingEvent) {
 	var msg struct {
-		Type string `json:"type"`
+		Type     string              `json:"type"`
+		Settings *slots.GlobalConfig `json:"settings,omitempty"`
 	}
 	if err := json.Unmarshal(ev.Payload, &msg); err != nil {
 		return
 	}
 	switch msg.Type {
-	case "getStatus":
+	case "requestState", "getStatus":
 		r.sendStatusToPI(ev.Action, ev.Context)
-	case "refresh":
+	case "refreshAudio", "refresh":
 		r.mu.Lock()
 		ctx := r.rootCtx
 		r.mu.Unlock()
 		if ctx != nil {
 			go r.refreshAudio(ctx)
+		}
+	case "updateGlobalSettings":
+		if msg.Settings != nil {
+			cfg := *msg.Settings
+			cfg.Normalize()
+			nextExpiry := r.slots.SetConfig(cfg)
+			r.scheduleGrace(nextExpiry)
+			_ = r.oa.SetGlobalSettings(cfg)
+
+			r.mu.Lock()
+			ctx := r.rootCtx
+			r.mu.Unlock()
+			if ctx != nil {
+				go r.refreshAudio(ctx)
+			} else {
+				r.renderAll()
+				r.pushStatusToOpenPIs()
+			}
 		}
 	}
 }
@@ -395,6 +421,7 @@ func (r *Runtime) recomputeLayoutLocked() {
 
 	resolved, inferredPageSize := slots.ResolveInstanceSlots(refs)
 	r.resolvedSlots = resolved
+	r.inferredPageSize = inferredPageSize
 
 	if pageOverride > 0 {
 		r.slots.SetPageSize(pageOverride)
@@ -794,12 +821,17 @@ func (r *Runtime) pushStatusToOpenPIs() {
 func (r *Runtime) sendStatusToPI(action, ctxID string) {
 	r.mu.Lock()
 	resolvedSlot := r.resolvedSlots[ctxID]
+	inferredSize := r.inferredPageSize
 	r.mu.Unlock()
+	if inferredSize < 1 {
+		inferredSize = 1
+	}
 
 	curPage, totalPages, _ := r.slots.PageInfo()
 	apps := r.slots.VisibleApps()
 	type piApp struct {
 		Slot        int    `json:"slot"`
+		Key         string `json:"key"`
 		DisplayName string `json:"displayName"`
 		Volume      int    `json:"volume"`
 		Muted       bool   `json:"muted"`
@@ -810,6 +842,7 @@ func (r *Runtime) sendStatusToPI(action, ctxID string) {
 	for i, a := range apps {
 		list = append(list, piApp{
 			Slot:        i + 1,
+			Key:         a.Key,
 			DisplayName: a.DisplayName,
 			Volume:      a.Volume,
 			Muted:       a.Muted,
@@ -819,12 +852,13 @@ func (r *Runtime) sendStatusToPI(action, ctxID string) {
 	}
 
 	_ = r.oa.SendToPropertyInspector(action, ctxID, map[string]any{
-		"type":         "status",
-		"resolvedSlot": resolvedSlot,
-		"currentPage":  curPage,
-		"totalPages":   totalPages,
-		"apps":         list,
-		"globalConfig": r.slots.Config(),
+		"type":             "state",
+		"resolvedSlot":     resolvedSlot,
+		"inferredPageSize": inferredSize,
+		"currentPage":      curPage,
+		"totalPages":       totalPages,
+		"apps":             list,
+		"globalSettings":   r.slots.Config(),
 	})
 }
 

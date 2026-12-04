@@ -66,9 +66,19 @@ make install
 
 # O instalar mediante enlace simbólico (ideal para desarrollo)
 make install-symlink
+
+# Generar e instalar el perfil completo 4x8 ("Dynamic Audio XL") para tu Stream Deck XL
+make install-profile
 ```
 
-Después reinicia **OpenDeck**, abre la categoría **Dynamic Audio** y arrastra las acciones a tu Stream Deck XL.
+También puedes personalizar el nombre del perfil, el perfil de retorno o el layout (`back7` con 7 canales + botón volver arriba a la izquierda, o `full8` con las 8 columnas completas):
+
+```bash
+./scripts/install-profile.sh --name "Dynamic Audio XL" --back "Default" --layout back7
+./scripts/install-profile.sh --name "Dynamic Audio XL Full" --back "Default" --layout full8
+```
+
+Después reinicia **OpenDeck** y selecciona el perfil **Dynamic Audio XL** (o arrastra las acciones desde la categoría **Dynamic Audio**).
 
 ### Otros comandos útiles
 
